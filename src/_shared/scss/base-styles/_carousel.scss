@@ -3,9 +3,10 @@ ul.rrze-elements-blocks__carousel-content-list{
   display: flex;
   list-style: none;
   margin: 0;
-  width: fit-content;
+  width: max-content;
+  max-width: none;
   gap: 20px;
-  padding: 0 calc((100vw - min(87.5vw, 1260px) - 14px)/2) !important;
+  padding: 0 var(--rrze-carousel-inline-gutter) !important;
 
   li {
     list-style: none;
@@ -21,18 +22,35 @@ ul.rrze-elements-blocks__carousel-content-list{
     margin: 0;
     padding: 0;
 
-    &:last-of-type div.rrze-elements-blocks__carousel_feature-card-bg{
-      margin-right: calc((100vw - min(87.5vw, 1260px) - 14px) / 2);
+    flex: none;
+    min-inline-size: 0;
+    max-inline-size: calc(100cqi - 2 * var(--rrze-carousel-inline-gutter));
+    overflow-wrap: anywhere;
+
+    // Flex shrinking includes the face's padding under either theme box model.
+    > .rrze-elements-blocks__carousel_feature-card-bg,
+    > .rrze-elements-blocks__carousel_feature-card-box {
+      display: flex;
+    }
+
+    .rrze-elements-blocks__carousel_feature_card-content {
+      min-inline-size: 0;
+    }
+
+    > .rrze-elements-blocks__carousel_feature_card_scientific-text {
+      width: auto;
+      max-width: var(--rrze-card-preferred-size);
     }
   }
 }
 
 div.rrze-elements-blocks__carousel-content {
   display: grid;
+  container-type: inline-size;
   overflow-x: scroll;
   padding-block-end: 28px;
   margin-block-end: -28px;
-  scroll-padding: calc((100vw - min(87.5vw, 1260px) - 14px)/2);
+  scroll-padding-inline: var(--rrze-carousel-inline-gutter);
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
 
@@ -42,10 +60,14 @@ div.rrze-elements-blocks__carousel-content {
 }
 
 section.wp-block-rrze-elements-carousel {
+  // A wide screen can still contain a narrow column. Keep its gutters within the carousel.
+  --rrze-carousel-inline-gutter: clamp(0px, calc((100vw - min(87.5vw, 1260px) - 14px) / 2), 12.5cqi);
   margin-inline: var(--faue_fullbleed_inline-margin);
 }
 
 div.rrze-elements-blocks__carousel-container {
+  // Scroll padding on the scrollport needs the same inline-size reference as the list inside it.
+  container-type: inline-size;
   margin-inline: 0;
 }
 

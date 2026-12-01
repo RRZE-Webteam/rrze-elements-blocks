@@ -11,7 +11,7 @@ interface LayoutPanelProps {
 }
 
 /**
- * Offers fixed widths for list cards and text alignment for marketing cards.
+ * Offers preferred desktop widths for list cards and text alignment for marketing cards.
  *
  * @param props - Available layout controls, saved values and update callbacks.
  * @returns The applicable controls, or nothing when the card has no layout options.
@@ -36,7 +36,7 @@ const LayoutPanel = ({ showWidthControl, desktopContentWidth, onChange, showAlig
         min={320}
         max={520}
         step={2}
-        help={__("Desktop cards can only be wider than the default. Tablet and mobile widths stay fixed.", "rrze-elements-blocks")}
+        help={__("Sets the preferred desktop width. On smaller screens, cards use the tablet or mobile width and shrink to fit the carousel.", "rrze-elements-blocks")}
       />}
       {showAlignmentControl && onAlignmentChange && (
         <AlignmentMatrixControl

@@ -1120,7 +1120,7 @@ msgid "Desktop card width (px)"
 msgstr ""
 
 #: build/blocks/info-card/index.js:1
-msgid "Desktop cards can only be wider than the default. Tablet and mobile widths stay fixed."
+msgid "Sets the preferred desktop width. On smaller screens, cards use the tablet or mobile width and shrink to fit the carousel."
 msgstr ""
 
 #: build/blocks/info-card/index.js:1

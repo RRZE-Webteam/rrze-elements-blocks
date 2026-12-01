@@ -964,11 +964,11 @@ msgstr "Breite der Karte auf Desktop (px)"
 
 #: build/blocks/info-card/index.js:1
 msgid ""
-"Desktop cards can only be wider than the default. Tablet and mobile widths "
-"stay fixed."
+"Sets the preferred desktop width. On smaller screens, cards use the tablet "
+"or mobile width and shrink to fit the carousel."
 msgstr ""
-"Infokarten können nur in der Desktop-Ansicht breiter als die Standardbreite "
-"sein. Die Kartenbreite bei Tablets und Mobilgeräten bleibt unverändert."
+"Legt die gewünschte Desktop-Breite fest. Auf kleineren Bildschirmen verwenden "
+"Karten die Tablet- oder Mobilbreite und werden bei Bedarf schmaler."
 
 #: build/blocks/info-card/index.js:1
 msgid "Card text alignment"

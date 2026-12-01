@@ -17,30 +17,10 @@ div.rrze-elements-blocks-info-card-editor::before{
   padding: .125rem .5rem .25rem;
 }
 
-div.rrze-elements-blocks__carousel_feature_card-content
-{
-  position: relative;
-  padding: 32px;
-  width: var(--rrze-card-size, 320px);
-  z-index: 1;
-  background-color: var(--background-color);
-  will-change: transform;
-}
-
-@media (max-width: 1024px) {
-  div.rrze-elements-blocks__carousel_feature_card-content {
-    width: 312px;
-  }
-}
-
-body.is-device-tablet,
-body.is-device-mobile,
-.is-tablet-preview,
-.is-mobile-preview {
-  [data-card-layout="list"] div.rrze-elements-blocks__carousel_feature_card-content,
-  [data-card-layout="list"] div.rrze-elements-blocks__carousel_feature_card_scientific-text {
-    width: 312px !important;
-  }
+// Some editor previews simulate a device inside a desktop-sized document.
+:is(.is-device-tablet, .is-device-mobile, .is-tablet-preview, .is-mobile-preview)
+  [data-card-layout="list"] {
+  --rrze-card-preferred-size: 312px;
 }
 
 .rrze-elements-blocks__carousel_feature_card_bg {

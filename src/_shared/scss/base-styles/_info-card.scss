@@ -126,7 +126,7 @@ div.rrze-elements-blocks__carousel_feature_card_scientific-text{
   display: none;
   padding: 0 32px 32px 0;
   margin-top: 1rem;
-  width: var(--rrze-card-size, 320px);
+  width: var(--rrze-card-preferred-size);
   border-top: 1px solid rgba(255, 255, 255, 0.25);
   line-height: 1.5;
   font-size: 1rem;
@@ -179,17 +179,18 @@ div.rrze-elements-blocks__carousel_feature_card-content
 {
   position: relative;
   padding: 32px;
-  width: var(--rrze-card-size, 320px);
+  width: var(--rrze-card-preferred-size);
   z-index: 1;
   background-color: var(--background-color);
   will-change: transform;
   transition: box-shadow .2s ease, outline .2s ease;
 }
 
-@media (max-width: 1024px) {
-  div.rrze-elements-blocks__carousel_feature_card-content,
-  div.rrze-elements-blocks__carousel_feature_card_scientific-text {
-    width: 312px;
+.rrze-elements-blocks__info-card {
+  --rrze-card-preferred-size: var(--rrze-card-size, 320px);
+
+  @media (max-width: 1024px) {
+    --rrze-card-preferred-size: 312px;
   }
 }
 

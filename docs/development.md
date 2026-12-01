@@ -75,7 +75,7 @@ Its saved block name, existing attributes and inner-content serialization remain
 unchanged, so existing carousels do not need a content migration. An independent
 card uses a `div`, defaults to Marketing, and owns its height (350–680 px) and
 style. It fills its containing content area or column. Only list cards expose a
-fixed-width control; the saved width is preserved when moving a card between
+desktop width control; the saved width is preserved when moving a card between
 layouts. A carousel supplies shared settings through WordPress block context:
 
 | Context key | Meaning | Carousel attribute |
@@ -116,6 +116,13 @@ Run focused regression checks with:
 composer test -- --filter CarouselInfoCardRenderTest
 node --test tests/js/CarouselFrontendTest.js tests/js/CarouselSerializationTest.js tests/js/EditorComponentsTest.js
 ```
+
+With Composer and npm dependencies installed, run `npx playwright install firefox` once,
+then `npm run test:layout`. Firefox measures the first and last carousel cards against
+the scrollport and checks slider centering after navigation and resizing.
+If Playwright reports `Could not find profile folder` on macOS 27, run
+`CFFIXED_USER_HOME="$(mktemp -d)" npm run test:layout` to give the test browser
+its own app-data directory. [Playwright issue #42768](https://github.com/microsoft/playwright/issues/42768)
 
 The renderer tests cover card order, heading and dialog references across multiple
 instances, heading validation, nesting warnings, passive/link/dialog cards,

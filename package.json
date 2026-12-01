@@ -28,6 +28,7 @@
 		"test": "composer phpstan",
     "phpunit": "composer test",
 		"test:js": "node --test tests/js/*.js",
+		"test:layout": "playwright test -c tests/layout --browser=firefox",
 		"packages-update": "wp-scripts packages-update",
 		"plugin-zip": "wp-scripts plugin-zip",
 		"start": "concurrently \"wp-scripts start\" \"sass --no-source-map src/_shared/scss/rrze-elements-blocks.scss assets/css/rrze-elements-blocks.css -w\" \"sass --no-source-map src/_shared/scss/rrze-elements-blocks-elemental-compatibility.scss assets/css/rrze-elements-blocks-elemental-compatibility.css -w\"",

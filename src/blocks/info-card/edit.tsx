@@ -102,7 +102,6 @@ export default function Edit({attributes, setAttributes, isSelected, clientId, c
   const cardContentInlineStyles: CSSProperties = {
     position: 'relative',
     minHeight: `${cardHeight}px`,
-    width: isListItem ? 'var(--rrze-card-size, 320px)' : '100%',
     ...(isMarketingStyle ? marketingAlignmentStyles : {}),
   };
 
@@ -503,23 +502,23 @@ export default function Edit({attributes, setAttributes, isSelected, clientId, c
               </div>
             )}
           </div>
-          {isScientificStyle && (
-            <div className={"rrze-elements-blocks__carousel_feature_card_scientific-text"}>
-              <RichText
-                tagName={"p"}
-                className={"rrze-elements-blocks__carousel_feature_card_scientific-text-content"}
-                allowedFormats={[
-                  'core/bold',
-                  'core/italic',
-                  'core/subscript',
-                  'core/superscript',
-                ]}
-                placeholder={__("Add scientific text…", "rrze-elements-blocks")}
-                onChange={(newScientificText) => setAttributes({scientificText: newScientificText})}
-                value={attributes.scientificText}
-              />
-            </div>
-          )}
+        </div>
+      )}
+      {!isModalOpen && isScientificStyle && (
+        <div className={"rrze-elements-blocks__carousel_feature_card_scientific-text"}>
+          <RichText
+            tagName={"p"}
+            className={"rrze-elements-blocks__carousel_feature_card_scientific-text-content"}
+            allowedFormats={[
+              'core/bold',
+              'core/italic',
+              'core/subscript',
+              'core/superscript',
+            ]}
+            placeholder={__("Add scientific text…", "rrze-elements-blocks")}
+            onChange={(newScientificText) => setAttributes({scientificText: newScientificText})}
+            value={attributes.scientificText}
+          />
         </div>
       )}
     </Wrapper>
