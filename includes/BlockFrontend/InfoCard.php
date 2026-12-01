@@ -46,10 +46,13 @@ class InfoCard
         $attributes = wp_parse_args($attributes, $defaults);
 
         $context = $block ? $block->context : [];
-        $isListItem = ($context['rrze-elements/card-list-layout'] ?? false) === true;
+        $listLayout = $context['rrze-elements/card-list-layout'] ?? null;
+        $isListItem = $listLayout === true;
         $wrapperTag = $isListItem ? 'li' : 'div';
         $cardHeight = max(350, min(680, (int)($context['rrze-elements/card-height'] ?? $attributes['cardHeight'] ?? 350)));
-        $styleClasses = preg_split('/\s+/', (string)($context['rrze-elements/card-container-style'] ?? $attributes['className'] ?? '')) ?: [];
+        $styleClassName = $context['rrze-elements/card-container-style']
+            ?? ($listLayout === null ? ($attributes['className'] ?? '') : '');
+        $styleClasses = preg_split('/\s+/', (string)$styleClassName) ?: [];
         $isScientificStyle = in_array('is-style-scientific', $styleClasses, true)
             || ($isListItem && !in_array('is-style-marketing', $styleClasses, true));
 

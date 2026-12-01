@@ -84,11 +84,18 @@ layouts. A carousel supplies shared settings through WordPress block context:
 | `rrze-elements/card-container-style` | Container style classes, such as `is-style-marketing` | `className` |
 | `rrze-elements/card-list-layout` | Uses `li` and list sizing; the container must supply a list | `cardListLayout` (default `true`) |
 
-List cards default to Scientific unless Marketing is selected. Other containers
-can provide only the context they need, for example a common height while retaining
-`div` wrappers. The card neither searches for a specific parent block nor writes
-parent attributes. Change a shared height on the container; after moving a card
-out of it, the card's own saved height applies again.
+Both values of `card-list-layout` establish a container style even when Gutenberg
+omits the default style class. The carousel defaults to Scientific and the content
+slider to Marketing. A container providing only a height leaves the card in
+control of its own style. Moving a card out restores its individual style and height.
+
+When cards enter either container or its effective style changes, the editor
+seeds empty text fields. Scientific captions combine the marketing topic and
+headline with “ – ”, using a single field as-is. A scientific caption of up to
+60 visible characters can supply an empty marketing headline as plain text.
+Each copy keeps its source. Opening a saved post, reordering cards and clearing
+a field preserve the editor's current text. Undoing the insertion or style
+change also undoes its text copies.
 
 `InfoCard::render()` accepts an optional `WP_Block` as its third parameter. Calls
 without a block render an independent card. Frontend card/dialog behavior lives
@@ -154,8 +161,8 @@ It supplies a shared `cardHeight` (default 480 px, editor range 350–680 px) an
 explicitly supplies `card-list-layout: false`. The styles `marketing` (Standard)
 and `scientific` (Wissenschaftliche Abbildungen) pass the slider's `className`
 through `card-container-style`. Scientific cards hide the image's title/subtitle
-and display their existing `scientificText` caption below it. Switching styles
-does not rewrite the cards' saved text or individual styles.
+and display their `scientificText` caption below it. Converting between the two
+container types applies the same text rules when their effective styles differ.
 The card's existing background defaults to FAU blue (`#04316a`); both the background
 color and `imageObjectFit` (`contain` or `cover`) remain individual card settings.
 Cards keep their images, links and dialog content, and retain their original standalone height

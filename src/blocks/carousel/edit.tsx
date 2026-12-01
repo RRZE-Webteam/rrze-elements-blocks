@@ -11,6 +11,7 @@ import {__, sprintf} from "@wordpress/i18n";
 import {useMemo, useRef, useEffect} from "@wordpress/element";
 import {useSelect} from "@wordpress/data";
 import {canPlaceCarousel} from "./placement";
+import {useContainerCardText} from "../info-card/useContainerCardText";
 
 type HeadingLevel = 2 | 3 | 4 | 5 | 6;
 
@@ -34,6 +35,7 @@ interface EditProps {
  * @returns The editable carousel and its controls.
  */
 export default function Edit({attributes, setAttributes, clientId}: EditProps) {
+  useContainerCardText(clientId);
   const scrollRef = useRef<HTMLDivElement>(null);
   const headingId = useMemo(() => `${clientId}-heading`, [clientId]);
   const listId = useMemo(() => `${clientId}-content`, [clientId]);

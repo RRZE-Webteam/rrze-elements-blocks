@@ -89,6 +89,7 @@
 		"@wordpress/icons": "^18.0.0",
 		"@wordpress/keycodes": "^4.57.0",
 		"@wordpress/notices": "^5.57.0",
+		"@wordpress/rich-text": "^7.57.0",
 		"@wordpress/scripts": "^36.1.0",
 		"@wordpress/server-side-render": "^6.33.0",
 		"autoprefixer": "^10.6.1",

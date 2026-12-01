@@ -22,6 +22,7 @@ import {getImageBrightness} from "../../utility/color";
 import {useDispatch, useSelect} from "@wordpress/data";
 import {CharacterCountProgressBar} from "../../components/ProgressBar";
 import {DeviceType, InfoCardAttributes, InfoCardCustomStyles, InfoCardContext} from "./types";
+import {countCardCharacters, getCardAppearance, getCardPlainText, MARKETING_HEADLINE_LIMIT} from "./appearance";
 import CardSettingsPanel from "./inspectorControls/CardSettingsPanel";
 import ImageSettingsPanel from "./inspectorControls/ImageSettingsPanel";
 import TextColorPanel from "./inspectorControls/TextColorPanel";
@@ -60,13 +61,14 @@ export default function Edit({attributes, setAttributes, isSelected, clientId, c
     const block = select(blockEditorStore).getBlock(clientId);
     return !!block?.innerBlocks?.length;
   }, [clientId]);
-  const isListItem = context['rrze-elements/card-list-layout'] === true;
+  const listLayout = context['rrze-elements/card-list-layout'];
+  const isListItem = listLayout === true;
   const Wrapper = isListItem ? 'li' : 'div';
   const inheritedHeight = context['rrze-elements/card-height'];
   const cardHeight = Math.max(350, Math.min(680, inheritedHeight ?? attributes.cardHeight ?? 350));
-  const styleClasses = (context['rrze-elements/card-container-style'] ?? attributes.className ?? '').split(/\s+/);
-  const isScientificStyle = styleClasses.includes('is-style-scientific')
-    || (isListItem && !styleClasses.includes('is-style-marketing'));
+  const styleClassName = context['rrze-elements/card-container-style']
+    ?? (listLayout === undefined ? attributes.className : undefined);
+  const isScientificStyle = getCardAppearance(styleClassName, isListItem) === 'scientific';
   const isMarketingStyle = !isScientificStyle;
   const getMarketingAlignmentVars = (value: string): CSSProperties => {
     const safeValue = value || DEFAULT_CARD_ALIGNMENT;
@@ -450,7 +452,8 @@ export default function Edit({attributes, setAttributes, isSelected, clientId, c
                           placeholder={__("Your Headline", "rrze-elements-blocks")}
                           onChange={(newTitle) => setAttributes({title: newTitle})} value={attributes.title}/>
                 {isSelected && (
-                  <CharacterCountProgressBar value={attributes.title?.length || 0} maxValue={60}/>
+                  <CharacterCountProgressBar value={countCardCharacters(getCardPlainText(attributes.title))}
+                                             maxValue={MARKETING_HEADLINE_LIMIT}/>
                 )}
               </>
             )}

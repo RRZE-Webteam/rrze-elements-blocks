@@ -6,6 +6,7 @@ import { PanelBody, RangeControl } from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
 import { useEffect, useRef } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
+import { useContainerCardText } from '../info-card/useContainerCardText';
 
 type HeadingLevel = 2 | 3 | 4 | 5 | 6;
 
@@ -29,16 +30,13 @@ interface EditProps {
  */
 export default function Edit({ attributes, setAttributes, clientId }: EditProps) {
   const viewportRef = useRef<HTMLDivElement>(null);
-  const { selectedCardId, cardIds } = useSelect((select) => {
+  const cardIds = useContainerCardText(clientId);
+  const selectedCardId = useSelect((select) => {
     const editor = select(blockEditorStore);
-    const ids = editor.getBlockOrder(clientId);
     const selectedId = editor.getSelectedBlockClientId();
     const parents = selectedId ? editor.getBlockParents(selectedId) : [];
-    return {
-      cardIds: ids,
-      selectedCardId: ids.find((id: string) => id === selectedId || parents.includes(id)),
-    };
-  }, [clientId]);
+    return cardIds.find((id) => id === selectedId || parents.includes(id));
+  }, [cardIds]);
   const sectionProps = useBlockProps({
     className: 'rrze-elements-blocks__content-slider',
     'data-slider-editor': true,

@@ -93,6 +93,9 @@ foreach (['scientific', 'marketing'] as $style) {
         'title' => 'Stored title', 'className' => 'is-style-' . $childStyle,
         'scientificText' => 'H<sub>2</sub>O: measurement', 'imageObjectFit' => 'contain',
     ]) . ' /-->';
+    $parent = $style === 'scientific' ? 'carousel' : 'content-slider';
+    rrze_check_card_context('<!-- wp:rrze-elements/' . $parent . ' -->' . $styledCard . '<!-- /wp:rrze-elements/' . $parent . ' -->',
+        $parent === 'carousel' ? 'li' : 'div', $style, $parent === 'carousel' ? 350 : 480);
     $styledSlider = '<!-- wp:rrze-elements/content-slider ' . wp_json_encode([
         'className' => 'is-style-' . $style, 'cardHeight' => 560,
     ]) . ' -->' . $styledCard . '<!-- /wp:rrze-elements/content-slider -->';

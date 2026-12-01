@@ -7,6 +7,7 @@ const loadComponent = require("./helpers/loadEditorModule");
 const dom = new JSDOM("<!doctype html><html><body></body></html>");
 global.window = dom.window;
 global.document = dom.window.document;
+global.MutationObserver = dom.window.MutationObserver;
 global.IS_REACT_ACT_ENVIRONMENT = true;
 const { createRoot } = require("react-dom/client");
 
@@ -14,6 +15,7 @@ test.after(() => {
   dom.window.close();
   delete global.window;
   delete global.document;
+  delete global.MutationObserver;
   delete global.IS_REACT_ACT_ENVIRONMENT;
 });
 
@@ -274,7 +276,26 @@ test("InputWarning preserves translated text and its display thresholds", (t) =>
 const EmptyComponent = () => null;
 // These tests exercise editor effects; child controls are outside their scope.
 const emptyControls = new Proxy({}, { get: () => EmptyComponent });
+/**
+ * Substitutes host-only controls and supplies the same editor services to hooks and effects.
+ *
+ * @param {object} blockProps Wrapper properties.
+ * @param {object} selectors Store reads required by the component.
+ * @param {object} actions Store writes observed by the test.
+ * @returns {object} Module mocks for the local component loader.
+ */
 function editorMocks(blockProps, selectors = {}, actions = {}) {
+  const emptyOrder = [];
+  const editor = { getBlockOrder: () => emptyOrder, getBlockAttributes: () => ({}), isLastBlockChangePersistent: () => true, ...selectors };
+  const registry = {
+    select: () => editor,
+    dispatch: () => ({
+      __unstableMarkNextChangeAsNotPersistent: () => {},
+      __unstableMarkLastChangeAsPersistent: () => {},
+      ...actions,
+    }),
+    batch: (callback) => callback(),
+  };
   return {
     "@wordpress/element": React,
     "@wordpress/i18n": { __: (text) => text, sprintf: (text, value) => text.replace("%d", value) },
@@ -290,8 +311,9 @@ function editorMocks(blockProps, selectors = {}, actions = {}) {
       store: "core/block-editor",
     },
     "@wordpress/data": {
-      useDispatch: () => ({ __unstableMarkNextChangeAsNotPersistent: () => {}, ...actions }),
-      useSelect: (callback) => callback(() => selectors),
+      useDispatch: registry.dispatch,
+      useSelect: (callback) => callback(registry.select),
+      useRegistry: () => registry,
     },
     "../../components/HeadingComponent": EmptyComponent,
     "../../components/CustomColorSwitcher": emptyControls,
@@ -536,6 +558,118 @@ test("slider style switches show captions below the image without rewriting card
   assert.equal(container.querySelector(".rrze-elements-blocks__carousel_feature_card_text").textContent, "Stored title");
   assert.equal(container.querySelector(".rrze-elements-blocks__carousel_feature_card_subtitle").textContent, "Stored subtitle");
   assert.equal(container.querySelector(".rrze-elements-blocks__carousel_feature_card_scientific-text"), null);
+});
+
+test("container defaults override the card style until it leaves the layout context", (t) => {
+  const { default: Edit } = loadComponent("blocks/info-card/edit.tsx", infoCardEditorMocks());
+  const { container, render } = mount(t);
+  for (const [list, own, inherited] of [[true, "marketing", "scientific"], [false, "scientific", "marketing"]]) {
+    const props = { attributes: { ...blockDefaults("info-card"), className: `is-style-${own}` }, clientId: "card",
+      isSelected: false, setAttributes: () => assert.fail("rendering must preserve the owner's style") };
+    render(React.createElement(Edit, { ...props, context: { "rrze-elements/card-list-layout": list } }));
+    assert.equal(container.firstElementChild.dataset.cardAppearance, inherited);
+    render(React.createElement(Edit, { ...props, context: { "rrze-elements/card-height": 480 } }));
+    assert.equal(container.firstElementChild.dataset.cardAppearance, own);
+  }
+});
+
+test("card text transfer preserves existing fields and measures the visible headline", () => {
+  const { getCardTextUpdate, getCardPlainText, countCardCharacters } = loadComponent("blocks/info-card/appearance.ts", {});
+  const blank = "<strong></strong><br>&nbsp;";
+  const headline = "Ein &amp; Aus";
+  assert.deepEqual(getCardTextUpdate({ subtitle: "Thema", title: headline, scientificText: blank }, "scientific"),
+    { scientificText: "Thema – Ein &amp; Aus" });
+  assert.deepEqual(getCardTextUpdate({ subtitle: "Thema" }, "scientific"), { scientificText: "Thema" });
+  assert.deepEqual(getCardTextUpdate({ title: headline }, "scientific"), { scientificText: headline });
+  assert.equal(getCardTextUpdate({ title: blank }, "scientific"), undefined);
+  assert.equal(getCardTextUpdate({ title: headline, scientificText: "<em>Vorhanden</em>" }, "scientific"), undefined);
+  const caption = `<strong>${"a".repeat(52)}</strong>👩‍🔬e\u0301<br>H<sub>2</sub>O&amp;Z`;
+  assert.equal(countCardCharacters(getCardPlainText(caption)), 60);
+  assert.deepEqual(getCardTextUpdate({ title: blank, scientificText: caption }, "marketing"),
+    { title: `${"a".repeat(52)}👩‍🔬e\u0301 H2O&amp;Z` });
+  assert.equal(getCardTextUpdate({ scientificText: caption + "!" }, "marketing"), undefined);
+  assert.equal(getCardTextUpdate({ title: headline, scientificText: "Kurz" }, "marketing"), undefined);
+  assert.equal(getCardTextUpdate({ scientificText: blank }, "marketing"), undefined);
+});
+
+test("containers seed added cards or a changed style, preserving edits, reordering and restored history", (t) => {
+  let order = ["saved"];
+  let className;
+  let persistent = true;
+  const cards = {
+    saved: { title: "Bestand" },
+    moved: { subtitle: "Thema", title: "Neu" },
+    pasted: { scientificText: "<em>Kurz</em>" },
+  };
+  const writes = [];
+  let mergeWithAction = false;
+  let closedSelections = 0;
+  const mocks = editorMocks({}, {
+    getBlockOrder: () => order,
+    getBlockAttributes: () => ({ cardListLayout: true, className }),
+    getBlock: (id) => ({ name: "rrze-elements/info-card", attributes: cards[id] }),
+    isLastBlockChangePersistent: () => persistent,
+  }, {
+    __unstableMarkNextChangeAsNotPersistent: () => { mergeWithAction = true; },
+    __unstableMarkLastChangeAsPersistent: () => { closedSelections++; },
+    /**
+     * Applies the attributes from one editor action to the corresponding cards.
+     *
+     * @param {string[]} ids Updated cards.
+     * @param {object} updates Text attributes keyed by card ID.
+     * @param {object} options Gutenberg's bulk update options.
+     */
+    updateBlockAttributes(ids, updates, options) {
+      assert.equal(mergeWithAction, true, "copies must share the user's undo step");
+      assert.equal(options.uniqueByBlock, true);
+      mergeWithAction = false;
+      writes.push(ids);
+      for (const id of ids) Object.assign(cards[id], updates[id]);
+    },
+  });
+  const { useContainerCardText } = loadComponent("blocks/info-card/useContainerCardText.ts", mocks);
+  /** Renders the shared parent hook against the block editor transitions below. */
+  function Container() {
+    useContainerCardText("carousel");
+    return null;
+  }
+  const { render } = mount(t);
+  const show = () => render(React.createElement(Container));
+  show();
+  order = ["saved", "moved", "pasted"];
+  show();
+  assert.deepEqual(writes, [["moved"]]);
+  assert.equal(cards.moved.scientificText, "Thema – Neu");
+  cards.moved.scientificText = "";
+  order = ["pasted", "moved", "saved"];
+  show();
+  className = "custom-class";
+  show();
+  assert.equal(cards.moved.scientificText, "");
+  assert.equal(cards.saved.scientificText, undefined);
+  className = "is-style-marketing";
+  persistent = false; // Gutenberg also merges consecutive edits to the same parent attribute.
+  show();
+  assert.equal(cards.pasted.title, "Kurz");
+  assert.equal(cards.pasted.scientificText, "<em>Kurz</em>");
+  // Gutenberg restores an entire tree (including new order arrays) for undo and redo.
+  className = undefined;
+  delete cards.pasted.title;
+  order = [...order];
+  show();
+  assert.equal(cards.moved.scientificText, "");
+  assert.equal(cards.saved.scientificText, undefined);
+  persistent = true;
+  className = "is-style-marketing";
+  show();
+  className = undefined;
+  show();
+  assert.deepEqual(writes.at(-1), ["moved", "saved"]);
+  assert.equal(cards.saved.scientificText, "Bestand");
+  assert.equal(closedSelections, 0, "fresh history snapshots and custom classes do not add undo boundaries");
+  className = "is-style-marketing";
+  show();
+  assert.equal(closedSelections, 1, "an already populated style completes its own undo step");
 });
 
 test("adding a link closes the info card's detail editor without deleting saved content", (t) => {

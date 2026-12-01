@@ -149,21 +149,24 @@ test("slider anchors, classes, locks and independent card settings survive both 
   assert.equal(slider.innerBlocks[0].attributes.cardHeight, 380);
   assert.equal(slider.innerBlocks[0].attributes.desktopContentWidth, 420);
   assert.equal(slider.innerBlocks[1].attributes.className, "is-style-scientific");
+  assert.equal(slider.innerBlocks[0].attributes.scientificText, "", "both containers already use the same style");
   assert.equal(slider.attributes.cardListLayout, false);
 });
 
-test("converting a default container keeps its original cards and uses the target layout and style", (t) => {
+test("converting default containers copies only missing labels and saves both text versions", (t) => {
   const carouselName = registerActualBlock("carousel");
   const sliderName = registerActualBlock("content-slider");
   const cardName = registerActualBlock("info-card");
   t.after(() => [carouselName, sliderName, cardName].forEach((name) => blocks.unregisterBlockType(name)));
 
-  for (const cards of [[], [blocks.createBlock(cardName, { title: "Only card" })]]) {
+  const topic = blocks.createBlock(cardName, { subtitle: "Forschung", title: "Wasser &amp; Eis" });
+  const figure = blocks.createBlock(cardName, { scientificText: "H<sub>2</sub>O" });
+  for (const cards of [[], [topic, figure]]) {
     const carousel = blocks.createBlock(carouselName, { isNestedWarning: true }, cards);
     const [slider] = blocks.switchToBlockType(carousel, sliderName);
     const [back] = blocks.switchToBlockType(slider, carouselName);
     for (const block of [slider, back]) {
-      assert.deepEqual(block.innerBlocks, cards);
+      assert.deepEqual(block.innerBlocks.map((card) => card.clientId), cards.map((card) => card.clientId));
       assert.equal(block.attributes.className, undefined);
       assert.equal(block.attributes.cardHeight, 350);
     }
@@ -171,6 +174,16 @@ test("converting a default container keeps its original cards and uses the targe
     assert.equal(slider.attributes.isNestedWarning, undefined);
     assert.equal(back.attributes.cardListLayout, true);
     assert.equal(back.attributes.isNestedWarning, false);
+    if (cards.length) {
+      assert.deepEqual(slider.innerBlocks[0], topic);
+      assert.deepEqual(slider.innerBlocks[1].attributes, { ...figure.attributes, title: "H2O" });
+      assert.deepEqual(back.innerBlocks[0].attributes, { ...topic.attributes, scientificText: "Forschung – Wasser &amp; Eis" });
+      assert.deepEqual(back.innerBlocks[1], slider.innerBlocks[1]);
+      assert.equal(topic.attributes.scientificText, "");
+      assert.equal(figure.attributes.title, "");
+      const [reopened] = blocks.parse(blocks.serialize(back));
+      assert.deepEqual(reopened.innerBlocks.map((card) => card.attributes), back.innerBlocks.map((card) => card.attributes));
+    }
   }
 });
 

@@ -268,6 +268,21 @@ final class CarouselInfoCardRenderTest extends TestCase
         $this->assertStringContainsString('--card-height: 380px;', $this->element($standalone, '//*[@data-card-layout]')->getAttribute('style'));
     }
 
+    /** A container's implicit style takes precedence even when the card brings its own style. */
+    public function test_container_default_overrides_the_individual_card_style(): void
+    {
+        $block = $this->listContext();
+        foreach (['scientific' => true, 'marketing' => false] as $expected => $listLayout) {
+            $attributes = ['className' => $listLayout ? 'is-style-marketing' : 'is-style-scientific'];
+            $block->context = ['rrze-elements/card-list-layout' => $listLayout];
+            $xpath = $this->xpath((new InfoCard())->render($attributes, '', $block));
+            $this->assertSame($expected, $this->element($xpath, '//*[@data-card-appearance]')->getAttribute('data-card-appearance'));
+        }
+        $block->context = ['rrze-elements/card-height' => 530];
+        $xpath = $this->xpath((new InfoCard())->render(['className' => 'is-style-scientific'], '', $block));
+        $this->assertSame('scientific', $this->element($xpath, '//*[@data-card-appearance]')->getAttribute('data-card-appearance'));
+    }
+
     /** @return WP_Block Neutral layout context used by a list-based container. */
     private function listContext(): WP_Block
     {
