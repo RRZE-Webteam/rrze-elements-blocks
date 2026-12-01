@@ -1,12 +1,8 @@
-const fs = require("node:fs");
-const path = require("node:path");
-const { createRequire } = require("node:module");
-const { pathToFileURL } = require("node:url");
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const ts = require("typescript");
 const React = require("react");
 const { JSDOM } = require("jsdom");
+const loadComponent = require("./helpers/loadEditorModule");
 
 const dom = new JSDOM("<!doctype html><html><body></body></html>");
 global.window = dom.window;
@@ -20,45 +16,6 @@ test.after(() => {
   delete global.document;
   delete global.IS_REACT_ACT_ENVIRONMENT;
 });
-
-/** Loads actual TSX/SVG components with React while substituting WordPress host services. */
-function loadComponent(relativePath, mocks) {
-  const filename = path.resolve(__dirname, "../../src", relativePath);
-  let source = fs.readFileSync(filename, "utf8").replaceAll(
-    "import.meta.url",
-    JSON.stringify(pathToFileURL(filename).href),
-  );
-  if (filename.endsWith(".svg")) {
-    source = require("@svgr/core").transform.sync(source, { plugins: ["@svgr/plugin-jsx"] });
-  }
-  const { outputText } = ts.transpileModule(source, {
-    fileName: filename.endsWith(".svg") ? `${filename}.tsx` : filename,
-    compilerOptions: {
-      module: ts.ModuleKind.CommonJS,
-      jsx: ts.JsxEmit.ReactJSX,
-      target: ts.ScriptTarget.ES2020,
-      esModuleInterop: true,
-    },
-  });
-  const realRequire = createRequire(filename);
-  const module = { exports: {} };
-  // Styles are bundled by webpack; they do not execute in these DOM tests.
-  /** Resolves local TSX/SVG dependencies just as the webpack loaders do. */
-  const localRequire = (name) => {
-    if (Object.hasOwn(mocks, name)) return mocks[name];
-    if (name.endsWith(".scss")) return {};
-    const localPath = path.resolve(path.dirname(filename), name);
-    const component = name.endsWith(".svg") ? localPath : `${localPath}.tsx`;
-    if (name.startsWith(".") && fs.existsSync(component)) {
-      return loadComponent(path.relative(path.resolve(__dirname, "../../src"), component), mocks);
-    }
-    return realRequire(name);
-  };
-  new Function("require", "module", "exports", outputText)(
-    localRequire, module, module.exports,
-  );
-  return module.exports;
-}
 
 function mount(t) {
   const container = document.createElement("div");
@@ -403,7 +360,7 @@ test("carousel editor allows top-level and dark-group placement and clears stale
   let parent = null;
   let innerOptions;
   const mocks = editorMocks({}, {
-    getBlockRootClientId: () => parent ? "parent" : null,
+    getBlockRootClientId: () => parent ? "parent" : "",
     getBlock: () => parent,
   });
   mocks["@wordpress/block-editor"].useBlockProps = (props) => props;

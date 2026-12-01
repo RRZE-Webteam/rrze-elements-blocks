@@ -7,7 +7,8 @@
   "category": "rrze_elements",
   "description": "Creates a Carousel of Info-Cards with Popover, Link or Image Functionality.",
   "supports": {
-    "html": false
+    "html": false,
+    "anchor": true
   },
   "attributes": {
     "title": {
