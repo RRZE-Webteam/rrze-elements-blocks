@@ -115,7 +115,7 @@ export default function Edit({ attributes, setAttributes, clientId }: EditProps)
         onChange={(headingLevel: HeadingLevel) => setAttributes({ headingLevel })} />
     </BlockControls>
     <section {...sectionProps}>
-      <RichText tagName={`h${attributes.headingLevel}`}
+      <RichText<string> tagName={`h${attributes.headingLevel}`}
         className="rrze-elements-blocks__content-slider-heading"
         placeholder={__('Überschrift ergänzen …', 'rrze-elements-blocks')}
         value={attributes.title} allowedFormats={[]}

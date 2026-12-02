@@ -1,5 +1,5 @@
 import "./editor-controls.scss";
-import type {KeyboardEvent} from "react";
+import type {KeyboardEvent, ReactElement} from "react";
 import {
   Fragment,
   memo,
@@ -24,7 +24,7 @@ import FAUUnderstandingSymbol from "../_shared/icons/sprites/fau-icons/fau_under
 import FAUTargetingSymbol from "../_shared/icons/sprites/fau-icons/fau_targeting.svg";
 import FAUExploringSymbol from "../_shared/icons/sprites/fau-icons/fau_exploring.svg";
 
-export const FAU_ICON_MAP: Record<string, JSX.Element> = {
+export const FAU_ICON_MAP: Record<string, ReactElement> = {
   fau_engineering: <FAUEngineeringSymbol />,
   fau_developing: <FAUDevelopingSymbol />,
   fau_understanding: <FAUUnderstandingSymbol />,

@@ -126,7 +126,7 @@ export default function Edit({attributes, setAttributes, clientId}: EditProps) {
         )}
         <div className={"rrze-elements-blocks__carousel"}>
           <div className={"rrze-elements-blocks__carousel-section-header"}>
-            <RichText placeholder={__('Add your Carousel Headline', 'rrze-elements-blocks')}
+            <RichText<string> placeholder={__('Add your Carousel Headline', 'rrze-elements-blocks')}
                       className={"rrze-elements-blocks__carousel-section-header-headline"} id={headingId}
                       onChange={(newTitle) => setAttributes({title: newTitle})} value={attributes.title}
                       tagName={`h${headingLevel}`}

@@ -460,7 +460,7 @@ const Edit = ({clientId, attributes, setAttributes}: EditProps) => {
                   )}
                 />
               </MediaUploadCheck>
-              <RichText
+              <RichText<string>
                 tagName="figcaption"
                 className="wp-element-caption"
                 aria-label={__("Image caption", "rrze-elements-blocks")}
@@ -488,7 +488,7 @@ const Edit = ({clientId, attributes, setAttributes}: EditProps) => {
                 }}
                 accept="image/*"
                 allowedTypes={["image"]}
-                value={imageId}
+                value={{id: imageId}}
                 onError={onUploadError}
                 onSelect={onSelectImage}
                 onSelectURL={onSelectImageUrl}

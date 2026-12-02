@@ -2,14 +2,14 @@
   "compilerOptions": {
     "outDir": "./dist/",
     "sourceMap": true,
+    "strict": false,
     "noImplicitAny": true,
     "module": "esnext",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "jsx": "react-jsx",
     "resolveJsonModule": true,
     "allowSyntheticDefaultImports": true,
     "target": "es2015",
-    "downlevelIteration": true,
     "skipLibCheck": true,
     "types": [
       "node"
@@ -18,7 +18,6 @@
   "include": [
     "./src/**/*",
     "types/declarations.d.ts",
-    "types/block-editor.d.ts",
     "types/server-side-render.d.ts",
     "types/wordpress-blocks-compat.d.ts",
     "tests/**/*.spec.ts",

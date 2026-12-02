@@ -38,7 +38,8 @@ export function useContainerCardText(clientId: string): string[] {
       if (before.appearance === appearance && existingIds.has(id)) continue;
       const card = editor.getBlock(id);
       if (card?.name !== 'rrze-elements/info-card') continue;
-      const update = getCardTextUpdate(card.attributes, appearance);
+      const attributes = card.attributes as Partial<InfoCardAttributes>;
+      const update = getCardTextUpdate(attributes, appearance);
       if (update) updates[id] = update;
     }
 

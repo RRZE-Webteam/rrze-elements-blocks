@@ -39,6 +39,11 @@ interface EditProps {
   context?: InfoCardContext;
 }
 
+interface SelectedImage {
+  id?: number;
+  url: string;
+}
+
 const DEFAULT_OVERLAY_GRADIENT = 'linear-gradient(160deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.05) 70%)';
 const DEFAULT_CARD_ALIGNMENT = 'top left';
 
@@ -198,8 +203,14 @@ export default function Edit({attributes, setAttributes, isSelected, clientId, c
     }
   }, [isSelected]);
 
+  /**
+   * Updates the background image for a viewport and adjusts its text contrast.
+   *
+   * @param image  - Selected image, or undefined when clearing the background.
+   * @param device - Viewport whose image settings are being edited.
+   */
   const onImageSelect = (
-    image: { id?: number; url: string } | undefined,
+    image: SelectedImage | undefined,
     device: DeviceType
   ) => {
     if (!image) {
@@ -334,7 +345,7 @@ export default function Edit({attributes, setAttributes, isSelected, clientId, c
               mediaURL={attributes.desktopImageUrl}
               allowedTypes={['image']}
               accept="image/*"
-              onSelect={(media) => onImageSelect(media, 'desktop')}
+              onSelect={(media: SelectedImage) => onImageSelect(media, 'desktop')}
               onError={(error: string) => console.error(error)}
               onReset={() => onImageSelect(undefined, 'desktop')}
               name={!hasDesktopImage ? __('Add Image', 'rrze-elements-blocks') : __('Replace Image', 'rrze-elements-blocks')}
@@ -346,7 +357,7 @@ export default function Edit({attributes, setAttributes, isSelected, clientId, c
               mediaURL={attributes.tabletImageUrl}
               allowedTypes={['image']}
               accept="image/*"
-              onSelect={(media) => onImageSelect(media, 'tablet')}
+              onSelect={(media: SelectedImage) => onImageSelect(media, 'tablet')}
               onError={(error: string) => console.error(error)}
               onReset={() => onImageSelect(undefined, 'tablet')}
               name={!attributes.tabletImageUrl ? __('Add Image', 'rrze-elements-blocks') : __('Replace Image', 'rrze-elements-blocks')}
@@ -358,7 +369,7 @@ export default function Edit({attributes, setAttributes, isSelected, clientId, c
               mediaURL={attributes.mobileImageUrl}
               allowedTypes={['image']}
               accept="image/*"
-              onSelect={(media) => onImageSelect(media, 'mobile')}
+              onSelect={(media: SelectedImage) => onImageSelect(media, 'mobile')}
               onError={(error: string) => console.error(error)}
               onReset={() => onImageSelect(undefined, 'mobile')}
               name={!attributes.mobileImageUrl ? __('Add Image', 'rrze-elements-blocks') : __('Replace Image', 'rrze-elements-blocks')}
@@ -440,13 +451,13 @@ export default function Edit({attributes, setAttributes, isSelected, clientId, c
                style={cardContentInlineStyles}>
             {!isScientificStyle && (
               <>
-                <RichText className={"rrze-elements-blocks__carousel_feature_card_subtitle"} tagName={"h3"}
+                <RichText<string> className={"rrze-elements-blocks__carousel_feature_card_subtitle"} tagName={"h3"}
                           allowedFormats={[]} placeholder={__("Your Topic", "rrze-elements-blocks")}
                           onChange={(newTitle) => setAttributes({subtitle: newTitle})} value={attributes.subtitle}/>
                 {isSelected && (
                   <CharacterCountProgressBar value={attributes.subtitle?.length || 0} maxValue={40}/>
                 )}
-                <RichText className={"rrze-elements-blocks__carousel_feature_card_text"} tagName={"p"}
+                <RichText<string> className={"rrze-elements-blocks__carousel_feature_card_text"} tagName={"p"}
                           allowedFormats={[]}
                           placeholder={__("Your Headline", "rrze-elements-blocks")}
                           onChange={(newTitle) => setAttributes({title: newTitle})} value={attributes.title}/>
@@ -506,7 +517,7 @@ export default function Edit({attributes, setAttributes, isSelected, clientId, c
       )}
       {!isModalOpen && isScientificStyle && (
         <div className={"rrze-elements-blocks__carousel_feature_card_scientific-text"}>
-          <RichText
+          <RichText<string>
             tagName={"p"}
             className={"rrze-elements-blocks__carousel_feature_card_scientific-text-content"}
             allowedFormats={[

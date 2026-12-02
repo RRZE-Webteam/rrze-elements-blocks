@@ -194,7 +194,7 @@ export default function Edit({
 						)}
 					</dt>
 					<dd>
-						<RichText
+						<RichText<string>
 							tagName="span"
 							value={attributes.description}
 							onChange={(description) => setAttributes({ description })}
@@ -205,7 +205,7 @@ export default function Edit({
 						<br />
 						{isURLSet && isLinkTag && (
 							<a className="standard-btn ghost-btn" href={buttonUrl} onClick={(event) => event.preventDefault()}>
-								<RichText
+								<RichText<string>
 									tagName="span"
 									value={attributes.buttonText}
 									onChange={(buttonText) => setAttributes({ buttonText })}

@@ -16,13 +16,12 @@ Run `npm audit` and `composer audit --locked` when updating dependencies. The ve
 | `js-yaml` 5.x | `markdownlint-cli` | [5.4.1](https://github.com/advisories/GHSA-r3ph-w7gj-g6xm) |
 | `smol-toml` | `markdownlint-cli` | [1.8.1](https://github.com/advisories/GHSA-r4xh-jqrq-34v2) |
 | `katex` | `micromark-extension-math` via `markdownlint` | [0.18.2](https://github.com/advisories/GHSA-238p-pmpm-9mq7) |
+| `minimatch` 10.x | `markdownlint-cli` and `eslint-plugin-tsdoc` | [11.0.10](https://github.com/advisories/GHSA-c859-jr93-m5j4) |
 | `postcss-selector-parser` | `cssnano` 6 and its plugins | [7.1.6](https://github.com/advisories/GHSA-rj75-hqrm-r3gf) |
-| `serialize-javascript` | `copy-webpack-plugin` 10 | [7.0.5](https://github.com/advisories/GHSA-qj8w-gfj5-8c6v), also fixes [RCE](https://github.com/advisories/GHSA-5c6j-r48x-rmvq) |
+| `serialize-javascript` | `copy-webpack-plugin` 10 | [7.1.3](https://github.com/advisories/GHSA-m5mm-p8h7-m29v) |
 | `uuid` | `@wordpress/components` 30 and `sockjs` | [11.1.1](https://github.com/advisories/GHSA-w5hq-g745-h8pq) |
 
 The UUID override keeps CommonJS support for these consumers and leaves existing UUID 14 dependencies unchanged. The YAML override leaves the unaffected 4.x branch unchanged. Remove an override once the parent dependency accepts a fixed version, then regenerate the lockfile and run the checks and production build below. Avoid `npm audit fix --force`: its proposed WordPress downgrades do not preserve the dependency compatibility described below.
-
-As of 2026-10-09, the remaining npm finding is [GHSA-vfj7-8cjw-p6xm in `braces` 3.0.3](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm), for which no patched release is available. It is pulled in by the build and lint dependency chains; npm also reports affected parent packages for this same advisory. Keep the finding visible and reassess it when upstream releases a fix.
 
 ## JavaScript and TypeScript checks
 
@@ -36,9 +35,9 @@ As of 2026-10-09, the remaining npm finding is [GHSA-vfj7-8cjw-p6xm in `braces` 
 
 Experimental WordPress APIs remain supported: `@wordpress/no-unsafe-wp-apis` reports warnings instead of errors. Historical save and migration files allow versioned identifiers such as `saveV1_0_19`; other naming checks remain active. TypeScript documentation describes a destructured props object with one `@param` tag and documents its fields in the type, avoiding dotted parameter names that TSDoc rejects.
 
-The TypeScript lint rules do not require type information, so ESLint does not load a TypeScript project. Type checking runs separately. Keep TypeScript pinned to `5.9.3`: the current typescript-eslint release supports TypeScript `<6.1.0`, and TypeScript 7 does not expose the compiler API required by these tools. See the [typescript-eslint compatibility range](https://typescript-eslint.io/users/dependency-versions/) and [TypeScript 7 migration notes](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/). `typescript-eslint` keeps the parser and plugin versions aligned. ESLint stays on major version 9 for the React lint dependencies, while Babel stays on major version 7 for the WordPress build pipeline. React and React DOM stay together on version 18.3.1.
+The lint rules check TypeScript syntax. `npm run typecheck` checks types separately. TypeScript is pinned to 6.0.3 because `typescript-eslint@8.74.0` requires TypeScript below 6.1. Both `ts-loader` and the editor regression tests use the TypeScript compiler API. The project keeps its previous strictness settings, including `noImplicitAny`, and uses bundler module resolution to follow the same package exports as Webpack.
 
-Keep the direct `@wordpress/blocks` dependency on major 15 and `@wordpress/components` on major 30 while using `@types/wordpress__block-editor@15.0.6`. Updating these two packages to majors 16 and 41 creates conflicting React peer dependencies inside the older declaration package. Upgrading them requires revisiting the block-editor type dependencies; do not bypass the conflict with `--force` or `--legacy-peer-deps`.
+Use the declarations shipped with `@wordpress/block-editor` and `@wordpress/blocks`. The two matching DefinitelyTyped packages are deprecated stubs. The WordPress build tools require Babel 7. The project's lint command uses ESLint 9 because the import, React and accessibility plugins in the WordPress preset declare support through that major. Keep jQuery at 3.7.1 so the accordion tests exercise the version registered by WordPress 7.1.
 
 Run lint, typecheck, and the JavaScript regression tests before opening a pull request. Lint errors fail CI; warnings remain visible without blocking it. Keep historical save output unchanged when fixing lint findings, because existing blocks rely on it for validation.
 
