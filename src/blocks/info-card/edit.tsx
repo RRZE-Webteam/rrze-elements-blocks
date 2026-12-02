@@ -21,8 +21,9 @@ import {__} from "@wordpress/i18n";
 import {getImageBrightness} from "../../utility/color";
 import {useDispatch, useSelect} from "@wordpress/data";
 import {CharacterCountProgressBar} from "../../components/ProgressBar";
-import {DeviceType, InfoCardAttributes, InfoCardCustomStyles} from "./types";
-import CarouselSettingsPanel from "./inspectorControls/CarouselSettingsPanel";
+import {DeviceType, InfoCardAttributes, InfoCardCustomStyles, InfoCardContext} from "./types";
+import {countCardCharacters, getCardAppearance, getCardPlainText, MARKETING_HEADLINE_LIMIT} from "./appearance";
+import CardSettingsPanel from "./inspectorControls/CardSettingsPanel";
 import ImageSettingsPanel from "./inspectorControls/ImageSettingsPanel";
 import TextColorPanel from "./inspectorControls/TextColorPanel";
 import BackgroundColorPanel from "./inspectorControls/BackgroundColorPanel";
@@ -35,41 +36,44 @@ interface EditProps {
   setAttributes: (attributes: Partial<InfoCardAttributes>) => void;
   clientId: string;
   isSelected: boolean;
+  context?: InfoCardContext;
+}
+
+interface SelectedImage {
+  id?: number;
+  url: string;
 }
 
 const DEFAULT_OVERLAY_GRADIENT = 'linear-gradient(160deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.05) 70%)';
 const DEFAULT_CARD_ALIGNMENT = 'top left';
 
-export default function Edit({attributes, setAttributes, isSelected, clientId}: EditProps) {
-  const ref = useRef<HTMLLIElement>(null);
+/**
+ * Edits card content using optional layout context supplied by any container.
+ *
+ * @param props - Card attributes, editor callbacks and inherited layout settings.
+ * @returns The card editor with independent content and appearance controls.
+ */
+export default function Edit({attributes, setAttributes, isSelected, clientId, context = {}}: EditProps) {
+  const ref = useRef<HTMLDivElement & HTMLLIElement>(null);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLinkPickerVisible, setIsLinkPickerVisible] = useState(false);
   const [deviceType, setDeviceType] = useState<DeviceType>('desktop');
 
   const {__experimentalSetPreviewDeviceType: setPreviewDeviceType} = useDispatch('core/edit-post');
-  const {updateBlockAttributes} = useDispatch(blockEditorStore);
 
-  const {parentId, parentAttributes, parentBlockName, hasInnerBlocks} = useSelect((select) => {
-    const {getBlockParents, getBlockAttributes, getBlock} = select(blockEditorStore);
-    const parents = getBlockParents(clientId);
-    const parentClientId = parents.length > 0 ? parents[parents.length - 1] : null;
-    const parentBlock = parentClientId ? getBlock(parentClientId) : null;
-    const block = getBlock(clientId);
-    return {
-      parentId: parentClientId,
-      parentAttributes: parentClientId ? getBlockAttributes(parentClientId) : null,
-      parentBlockName: parentBlock?.name ?? null,
-      hasInnerBlocks: !!block?.innerBlocks?.length,
-    };
+  const hasInnerBlocks = useSelect((select) => {
+    const block = select(blockEditorStore).getBlock(clientId);
+    return !!block?.innerBlocks?.length;
   }, [clientId]);
-
-  const cardHeight = parentAttributes?.cardHeight !== undefined ? parentAttributes.cardHeight : 680;
-  const parentClassName = typeof parentAttributes?.className === 'string' ? parentAttributes.className : '';
-  const parentClasses = parentClassName.split(/\s+/).filter(Boolean);
-  const isScientificStyle = parentBlockName === 'rrze-elements/carousel'
-    ? !parentClasses.includes('is-style-marketing')
-    : parentClasses.includes('is-style-scientific');
+  const listLayout = context['rrze-elements/card-list-layout'];
+  const isListItem = listLayout === true;
+  const Wrapper = isListItem ? 'li' : 'div';
+  const inheritedHeight = context['rrze-elements/card-height'];
+  const cardHeight = Math.max(350, Math.min(680, inheritedHeight ?? attributes.cardHeight ?? 350));
+  const styleClassName = context['rrze-elements/card-container-style']
+    ?? (listLayout === undefined ? attributes.className : undefined);
+  const isScientificStyle = getCardAppearance(styleClassName, isListItem) === 'scientific';
   const isMarketingStyle = !isScientificStyle;
   const getMarketingAlignmentVars = (value: string): CSSProperties => {
     const safeValue = value || DEFAULT_CARD_ALIGNMENT;
@@ -102,15 +106,8 @@ export default function Edit({attributes, setAttributes, isSelected, clientId}: 
   const marketingAlignmentStyles = isMarketingStyle ? getMarketingAlignmentVars(cardTextAlignment) : {};
   const cardContentInlineStyles: CSSProperties = {
     position: 'relative',
-    height: `${cardHeight}px`,
-    width: 'var(--desktop-card-width, 320px)',
+    minHeight: `${cardHeight}px`,
     ...(isMarketingStyle ? marketingAlignmentStyles : {}),
-  };
-
-  const setCardHeight = (val: number) => {
-    if (parentId) {
-      updateBlockAttributes(parentId, {cardHeight: val});
-    }
   };
 
   const desktopImageUrl = attributes.desktopImageUrl;
@@ -130,7 +127,7 @@ export default function Edit({attributes, setAttributes, isSelected, clientId}: 
   const imageStatus = hasBackgroundImage ? 'image' : 'no-image';
 
   const blockProps = useBlockProps({
-    className: `rrze-elements-blocks__carousel-content-list-item ${imageStatus}`,
+    className: `rrze-elements-blocks__info-card ${isListItem ? "rrze-elements-blocks__carousel-content-list-item" : ""} ${imageStatus}`,
     ref
   });
 
@@ -206,8 +203,14 @@ export default function Edit({attributes, setAttributes, isSelected, clientId}: 
     }
   }, [isSelected]);
 
+  /**
+   * Updates the background image for a viewport and adjusts its text contrast.
+   *
+   * @param image  - Selected image, or undefined when clearing the background.
+   * @param device - Viewport whose image settings are being edited.
+   */
   const onImageSelect = (
-    image: { id?: number; url: string } | undefined,
+    image: SelectedImage | undefined,
     device: DeviceType
   ) => {
     if (!image) {
@@ -266,6 +269,7 @@ export default function Edit({attributes, setAttributes, isSelected, clientId}: 
   };
 
   const style: InfoCardCustomStyles = {
+    '--card-height': `${cardHeight}px`,
     '--desktop-text-color': desktopFinalColor,
     '--tablet-text-color': tabletFinalColor,
     '--mobile-text-color': mobileFinalColor,
@@ -276,7 +280,7 @@ export default function Edit({attributes, setAttributes, isSelected, clientId}: 
     '--image-object-fit': attributes.imageObjectFit || 'cover',
     '--card-text-shadow': cardTextShadow,
     '--rrze-card-overlay-gradient': overlayGradient,
-    '--desktop-card-width': `${desktopContentWidth}px`,
+    '--rrze-card-size': `${desktopContentWidth}px`,
   };
 
   const backgroundOverlayStyle: InfoCardCustomStyles = {
@@ -286,7 +290,7 @@ export default function Edit({attributes, setAttributes, isSelected, clientId}: 
   const backgroundOverlayDataAttr = backgroundOverlayEnabled ? 'true' : undefined;
 
   return (
-    <li {...blockProps} style={style}>
+    <Wrapper {...blockProps} style={style} data-card-appearance={isScientificStyle ? "scientific" : "marketing"} data-card-layout={isListItem ? "list" : "standalone"}>
       <BlockControls>
         <EditControl
           attributes={{isEditView: isModalOpen}}
@@ -341,7 +345,7 @@ export default function Edit({attributes, setAttributes, isSelected, clientId}: 
               mediaURL={attributes.desktopImageUrl}
               allowedTypes={['image']}
               accept="image/*"
-              onSelect={(media) => onImageSelect(media, 'desktop')}
+              onSelect={(media: SelectedImage) => onImageSelect(media, 'desktop')}
               onError={(error: string) => console.error(error)}
               onReset={() => onImageSelect(undefined, 'desktop')}
               name={!hasDesktopImage ? __('Add Image', 'rrze-elements-blocks') : __('Replace Image', 'rrze-elements-blocks')}
@@ -353,7 +357,7 @@ export default function Edit({attributes, setAttributes, isSelected, clientId}: 
               mediaURL={attributes.tabletImageUrl}
               allowedTypes={['image']}
               accept="image/*"
-              onSelect={(media) => onImageSelect(media, 'tablet')}
+              onSelect={(media: SelectedImage) => onImageSelect(media, 'tablet')}
               onError={(error: string) => console.error(error)}
               onReset={() => onImageSelect(undefined, 'tablet')}
               name={!attributes.tabletImageUrl ? __('Add Image', 'rrze-elements-blocks') : __('Replace Image', 'rrze-elements-blocks')}
@@ -365,7 +369,7 @@ export default function Edit({attributes, setAttributes, isSelected, clientId}: 
               mediaURL={attributes.mobileImageUrl}
               allowedTypes={['image']}
               accept="image/*"
-              onSelect={(media) => onImageSelect(media, 'mobile')}
+              onSelect={(media: SelectedImage) => onImageSelect(media, 'mobile')}
               onError={(error: string) => console.error(error)}
               onReset={() => onImageSelect(undefined, 'mobile')}
               name={!attributes.mobileImageUrl ? __('Add Image', 'rrze-elements-blocks') : __('Replace Image', 'rrze-elements-blocks')}
@@ -375,10 +379,10 @@ export default function Edit({attributes, setAttributes, isSelected, clientId}: 
       </BlockControls>
 
       <InspectorControls>
-        <CarouselSettingsPanel
-          isVisible={Boolean(parentId)}
+        <CardSettingsPanel
+          isVisible={inheritedHeight === undefined}
           cardHeight={cardHeight}
-          onChange={setCardHeight}
+          onChange={(value) => setAttributes({cardHeight: value})}
         />
         <ImageSettingsPanel
           deviceType={deviceType}
@@ -409,6 +413,7 @@ export default function Edit({attributes, setAttributes, isSelected, clientId}: 
           setAttributes={setAttributes}
         />
         <LayoutPanel
+          showWidthControl={isListItem}
           desktopContentWidth={desktopContentWidth}
           onChange={handleDesktopWidthChange}
           showAlignmentControl={isMarketingStyle}
@@ -446,18 +451,19 @@ export default function Edit({attributes, setAttributes, isSelected, clientId}: 
                style={cardContentInlineStyles}>
             {!isScientificStyle && (
               <>
-                <RichText className={"rrze-elements-blocks__carousel_feature_card_subtitle"} tagName={"h3"}
+                <RichText<string> className={"rrze-elements-blocks__carousel_feature_card_subtitle"} tagName={"h3"}
                           allowedFormats={[]} placeholder={__("Your Topic", "rrze-elements-blocks")}
                           onChange={(newTitle) => setAttributes({subtitle: newTitle})} value={attributes.subtitle}/>
                 {isSelected && (
                   <CharacterCountProgressBar value={attributes.subtitle?.length || 0} maxValue={40}/>
                 )}
-                <RichText className={"rrze-elements-blocks__carousel_feature_card_text"} tagName={"p"}
+                <RichText<string> className={"rrze-elements-blocks__carousel_feature_card_text"} tagName={"p"}
                           allowedFormats={[]}
                           placeholder={__("Your Headline", "rrze-elements-blocks")}
                           onChange={(newTitle) => setAttributes({title: newTitle})} value={attributes.title}/>
                 {isSelected && (
-                  <CharacterCountProgressBar value={attributes.title?.length || 0} maxValue={60}/>
+                  <CharacterCountProgressBar value={countCardCharacters(getCardPlainText(attributes.title))}
+                                             maxValue={MARKETING_HEADLINE_LIMIT}/>
                 )}
               </>
             )}
@@ -478,10 +484,7 @@ export default function Edit({attributes, setAttributes, isSelected, clientId}: 
                     <img src={desktopImageUrl} alt={attributes.alt}/>
                   </picture>
                 </figure>
-              )} : {(
-                <div className={"rrze-elements-blocks__carousel_feature_card_bg_figure"}>
-                </div>
-            )}
+              )}
               <span className={"rrze-elements-blocks__carousel_feature_card_bg_overlay"} aria-hidden="true"/>
             </div>
             {shouldShowActionIcon && (
@@ -510,26 +513,26 @@ export default function Edit({attributes, setAttributes, isSelected, clientId}: 
               </div>
             )}
           </div>
-          {isScientificStyle && (
-            <div className={"rrze-elements-blocks__carousel_feature_card_scientific-text"}>
-              <RichText
-                tagName={"p"}
-                className={"rrze-elements-blocks__carousel_feature_card_scientific-text-content"}
-                allowedFormats={[
-                  'core/bold',
-                  'core/italic',
-                  'core/subscript',
-                  'core/superscript',
-                ]}
-                placeholder={__("Add scientific text…", "rrze-elements-blocks")}
-                onChange={(newScientificText) => setAttributes({scientificText: newScientificText})}
-                value={attributes.scientificText}
-              />
-            </div>
-          )}
         </div>
       )}
-    </li>
+      {!isModalOpen && isScientificStyle && (
+        <div className={"rrze-elements-blocks__carousel_feature_card_scientific-text"}>
+          <RichText<string>
+            tagName={"p"}
+            className={"rrze-elements-blocks__carousel_feature_card_scientific-text-content"}
+            allowedFormats={[
+              'core/bold',
+              'core/italic',
+              'core/subscript',
+              'core/superscript',
+            ]}
+            placeholder={__("Add scientific text…", "rrze-elements-blocks")}
+            onChange={(newScientificText) => setAttributes({scientificText: newScientificText})}
+            value={attributes.scientificText}
+          />
+        </div>
+      )}
+    </Wrapper>
   )
     ;
 }

@@ -174,7 +174,7 @@ export default function Edit({attributes, setAttributes, isSelected}: EditProps)
         )}
         {isURLSet && isLinkTag && (
           <a className="is-style-tertiary" href={buttonUrl} onClick={(event) => event.preventDefault()}>
-            <RichText
+            <RichText<string>
               tagName="span"
               value={attributes.buttonText}
               onChange={(buttonText) => setAttributes({buttonText})}

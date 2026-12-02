@@ -14,6 +14,7 @@ if (!defined('WP_PLUGIN_DIR')) {
 }
 
 require_once dirname(__DIR__, 2) . '/vendor/autoload.php';
+require_once dirname(__DIR__, 2) . '/config/config.php';
 
 $GLOBALS['wp_theme_data'] = [
     'name' => 'FAU-Elemental',
@@ -129,6 +130,32 @@ function esc_html_x($text, $context = '', $domain = null): string
 function esc_attr__($text, $domain = null): string
 {
     return esc_attr($text);
+}
+
+/**
+ * Echoes a translated attribute in the unit-test locale.
+ *
+ * @param string $text Attribute text.
+ * @param string $domain Translation domain.
+ */
+function esc_attr_e(string $text, string $domain = 'default'): void
+{
+    echo esc_attr__($text, $domain);
+}
+
+/**
+ * Serializes explicit wrapper attributes without WordPress block-support context.
+ *
+ * @param array<string, string> $extra_attributes Attributes supplied by the renderer.
+ * @return string Escaped HTML attributes; theme and block-support merging is not simulated.
+ */
+function get_block_wrapper_attributes(array $extra_attributes = []): string
+{
+    $attributes = [];
+    foreach ($extra_attributes as $name => $value) {
+        $attributes[] = $name . '="' . esc_attr($value) . '"';
+    }
+    return implode(' ', $attributes);
 }
 
 function wp_kses_post($text): string
@@ -493,6 +520,8 @@ if (!class_exists('WP_Block')) {
         /** @var array<string, mixed> */
         public array $parsed_block;
         public string $inner_html = '';
+        /** @var array<string, mixed> Inherited block context. */
+        public array $context = [];
 
         /**
          * @param array<string, mixed> $parsed_block

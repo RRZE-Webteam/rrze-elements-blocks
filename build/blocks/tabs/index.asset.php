@@ -1,6 +1,7 @@
 <?php return array(
 	'dependencies' => array(
 		'lodash',
+		'react',
 		'react-jsx-runtime',
 		'wp-a11y',
 		'wp-block-editor',
@@ -11,5 +12,5 @@
 		'wp-i18n',
 		'wp-primitives'
 	),
-	'version' => 'e634894467b3b3c0b242'
+	'version' => '7eeaa607584586f6efba'
 );

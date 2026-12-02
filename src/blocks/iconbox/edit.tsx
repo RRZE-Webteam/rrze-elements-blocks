@@ -238,7 +238,7 @@ export default function Edit({
             </dt>
             <dd>
               {/* A block editing host lets Firefox place the caret reliably. */}
-              <RichText
+              <RichText<string>
                 tagName="div"
                 value={attributes.description}
                 onChange={(description) => setAttributes({ description })}
@@ -248,7 +248,7 @@ export default function Edit({
               />
               {isURLSet && isLinkTag && (
                 <a className="standard-btn ghost-btn" href={buttonUrl} onClick={(event) => event.preventDefault()}>
-                  <RichText
+                  <RichText<string>
                     tagName="span"
                     value={attributes.buttonText}
                     onChange={(buttonText) => setAttributes({ buttonText })}

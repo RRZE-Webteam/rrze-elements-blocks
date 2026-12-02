@@ -1,5 +1,6 @@
 <?php return array(
 	'dependencies' => array(
+		'react',
 		'react-jsx-runtime',
 		'wp-a11y',
 		'wp-blob',
@@ -13,5 +14,5 @@
 		'wp-notices',
 		'wp-primitives'
 	),
-	'version' => 'dd6d03fd493786d90820'
+	'version' => 'e9bfaa681376e43bb2de'
 );

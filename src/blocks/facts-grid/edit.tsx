@@ -114,7 +114,7 @@ export default function Edit({attributes, setAttributes, clientId}: EditProps) {
       </BlockControls>
       {!attributes.hideHeading && (
         <div className={"wp-block-fau-elemental-fau-meta-headline"}>
-          <RichText
+          <RichText<string>
             tagName="span"
             value={attributes.title}
             onChange={(title) => setAttributes({title})}

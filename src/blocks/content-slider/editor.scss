@@ -1,0 +1,23 @@
+@use "../../_shared/scss/base-styles/content-slider";
+
+.wp-block-rrze-elements-content-slider {
+  &[data-type="rrze-elements/content-slider"] {
+    max-width: none;
+  }
+
+  .rrze-elements-blocks__content-slider-track {
+    // Gutenberg positions the inserter in the same flex container as the cards.
+    position: relative;
+    padding-bottom: 48px;
+
+    > .block-list-appender {
+      position: absolute;
+      bottom: 0;
+      right: 10%;
+    }
+  }
+
+  .rrze-elements-blocks__content-slider-navigation {
+    display: flex;
+  }
+}

@@ -146,8 +146,8 @@
   }
 
   div.wp-block-rrze-elements-counter-row {
-    max-width: 100vw !important;
-    width: 100% !important;
+    max-width: calc(100vw - var(--Spacing-6x) - var(--Spacing-4x)) !important;
+    width: auto !important;
   }
 
   .wp-theme-FAU-Elemental .is-style-dark div.wp-block-rrze-elements-counter-row {

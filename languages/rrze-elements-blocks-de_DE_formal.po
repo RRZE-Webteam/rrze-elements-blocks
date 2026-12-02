@@ -964,11 +964,11 @@ msgstr "Breite der Karte auf Desktop (px)"
 
 #: build/blocks/info-card/index.js:1
 msgid ""
-"Desktop cards can only be wider than the default. Tablet and mobile widths "
-"stay fixed."
+"Sets the preferred desktop width. On smaller screens, cards use the tablet "
+"or mobile width and shrink to fit the carousel."
 msgstr ""
-"Infokarten können nur in der Desktop-Ansicht breiter als die Standardbreite "
-"sein. Die Kartenbreite für Tablets und Mobilgeräten bleibt unverändert."
+"Legt die gewünschte Desktop-Breite fest. Auf kleineren Bildschirmen verwenden "
+"Karten die Tablet- oder Mobilbreite und werden bei Bedarf schmaler."
 
 #: build/blocks/info-card/index.js:1
 msgid "Card text alignment"
@@ -2015,3 +2015,11 @@ msgstr "Erzeugt einen Zeitstrahl"
 #~ msgctxt "block style label"
 #~ msgid "Small"
 #~ msgstr "Klein"
+
+#: build/blocks/collapsibles/index.js:1
+msgid "Mark as FAQ"
+msgstr "Als FAQ auszeichnen"
+
+#: build/blocks/collapsibles/index.js:1
+msgid "Item headings are marked as questions and their contents as answers using Schema.org."
+msgstr "Die Überschriften der Fächer werden mit Schema.org als Fragen und deren Inhalte als Antworten ausgezeichnet."

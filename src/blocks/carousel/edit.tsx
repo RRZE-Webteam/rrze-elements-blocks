@@ -10,6 +10,8 @@ import {PanelBody, RangeControl, Notice} from "@wordpress/components";
 import {__, sprintf} from "@wordpress/i18n";
 import {useMemo, useRef, useEffect} from "@wordpress/element";
 import {useSelect} from "@wordpress/data";
+import {canPlaceCarousel} from "./placement";
+import {useContainerCardText} from "../info-card/useContainerCardText";
 
 type HeadingLevel = 2 | 3 | 4 | 5 | 6;
 
@@ -26,37 +28,34 @@ interface EditProps {
   clientId: string;
 }
 
+/**
+ * Edits the carousel heading and cards and reports unsupported nesting.
+ *
+ * @param props - Block attributes, updater and editor instance ID.
+ * @returns The editable carousel and its controls.
+ */
 export default function Edit({attributes, setAttributes, clientId}: EditProps) {
+  useContainerCardText(clientId);
   const scrollRef = useRef<HTMLDivElement>(null);
   const headingId = useMemo(() => `${clientId}-heading`, [clientId]);
   const listId = useMemo(() => `${clientId}-content`, [clientId]);
   const headingLevel: HeadingLevel = attributes.headingLevel || 2;
-  const {parentId, parentBlock} = useSelect(
-    (select) => {
-      const rootId = select(blockEditorStore).getBlockRootClientId(clientId);
-      return {
-        parentId: rootId,
-        parentBlock: rootId ? select(blockEditorStore).getBlock(rootId) : null,
-      };
-    },
+  const placementAllowed = useSelect(
+    (select) => canPlaceCarousel(clientId, select(blockEditorStore)),
     [clientId]
   );
-  const parentIsDarkGroup = parentBlock?.name === 'core/group'
-    && typeof parentBlock?.attributes?.className === 'string'
-    && parentBlock.attributes.className.includes('is-style-dark');
-  const isTopLevel = !parentId || parentIsDarkGroup;
   const style = {
     '--rrze-carousel-height': `${attributes.cardHeight}px`,
   } as any;
   useEffect(() => {
-    const warningActive = !isTopLevel;
+    const warningActive = !placementAllowed;
     if (attributes.isNestedWarning !== warningActive) {
       setAttributes({isNestedWarning: warningActive});
     }
-  }, [isTopLevel, attributes.isNestedWarning, setAttributes]);
+  }, [placementAllowed, attributes.isNestedWarning, setAttributes]);
   const sectionProps = useBlockProps({
     style,
-    className: !isTopLevel ? 'rrze-elements-blocks__carousel-prison' : undefined,
+    className: !placementAllowed ? 'rrze-elements-blocks__carousel-prison' : undefined,
   });
 
   const innerBlocksProps = useInnerBlocksProps(
@@ -111,7 +110,7 @@ export default function Edit({attributes, setAttributes, clientId}: EditProps) {
       </BlockControls>
 
       <section {...sectionProps}>
-        {!isTopLevel && (
+        {!placementAllowed && (
           <Notice status="warning" isDismissible={false}
                   className={"rrze-elements-blocks__carousel-container-violation"}>
             <>
@@ -127,7 +126,7 @@ export default function Edit({attributes, setAttributes, clientId}: EditProps) {
         )}
         <div className={"rrze-elements-blocks__carousel"}>
           <div className={"rrze-elements-blocks__carousel-section-header"}>
-            <RichText placeholder={__('Add your Carousel Headline', 'rrze-elements-blocks')}
+            <RichText<string> placeholder={__('Add your Carousel Headline', 'rrze-elements-blocks')}
                       className={"rrze-elements-blocks__carousel-section-header-headline"} id={headingId}
                       onChange={(newTitle) => setAttributes({title: newTitle})} value={attributes.title}
                       tagName={`h${headingLevel}`}
